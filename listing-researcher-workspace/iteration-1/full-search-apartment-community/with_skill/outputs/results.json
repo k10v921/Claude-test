@@ -1,0 +1,137 @@
+[
+  {
+    "site": "Realtor.com",
+    "network": "Realtor.com (Move, Inc.)",
+    "outcome": "unable_to_verify",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "No realtor.com pages appeared in any search, including general 'site:realtor.com Grapevine TX apartments for rent' queries (only other sites like HAR.com, Coldwell Banker, Zillow appeared) -- realtor.com's rental inventory does not seem to be indexed by the search engine used. Direct WebFetch to realtor.com also failed outright with 'Claude Code is unable to fetch from www.realtor.com' (tool-level block). Could not confirm via search or direct fetch."
+  },
+  {
+    "site": "Redfin",
+    "network": "Rent. Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Redfin's Grapevine/SH-360 rental inventory is well-indexed (found genuine redfin.com pages for Trailwinds Grapevine at 4501 State Highway 360 and dozens of other Grapevine rentals), but no page matched 'The Mark at Grapevine' or 4600 State Highway 360 in any search."
+  },
+  {
+    "site": "Rent College Pads",
+    "network": "Independent (student housing)",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Site search is organized by college campus, not city/address (home page instructs 'Select campus from map to load related listing'). No DFW/Grapevine-area campus turned up in search or on-site browsing, and site:rentcollegepads.com search returned no matching pages. Consistent with sites.md's note that campus coverage gaps are a legitimate not-found."
+  },
+  {
+    "site": "Rent.com",
+    "network": "Rent. Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:rent.com search returned genuine rent.com listing pages (e.g. Trailwinds Grapevine at 4501 State Highway 360), confirming the domain is indexed for this immediate area, but no match for the target property name or address."
+  },
+  {
+    "site": "Rentable",
+    "network": "Independent",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:rentable.co search returned a genuine rentable.co page for Trailwinds Grapevine (4501 State Highway 360), confirming the domain is indexed for this street, but no match for the target."
+  },
+  {
+    "site": "Rental Beast",
+    "network": "Independent (agent/MLS-facing)",
+    "outcome": "unable_to_verify",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Rental Beast is a B2B platform for agents/MLSs. Fetched the homepage directly: it has a 'Search Rentals' link but the front-facing content is marketing-oriented ('Apply Now' screening tool, 'Rental Beast for MLS', 'Rental Beast Pro') with no visible public address-search box for a non-logged-in consumer. site:rentalbeast.com search returned zero rentalbeast.com pages at all for this address or Grapevine generally. Matches the known constraint flagged in references/sites.md."
+  },
+  {
+    "site": "Rental Source",
+    "network": "Independent (regional)",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Directly fetched rentalsource.com/grapevine-tx/ -- page loaded normally and listed 32 real rentals in Grapevine (e.g. 2236 Ryan Ridge, 3101 Mustang Dr). No listing for 'The Mark at Grapevine' or 4600 State Highway 360 appeared on the first page of results; site is small/regional per sites.md so coverage gaps are expected."
+  },
+  {
+    "site": "Rentals.com",
+    "network": "Rent. Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:rentals.com search returned genuine rentals.com pages (Trailwinds Grapevine, Grapevine Station, other SH-360 properties in Mansfield/Grand Prairie), confirming the domain is indexed for this corridor, but no match for the target. Note: a direct fetch of rentals.com's Grapevine city page now 301-redirects to redfin.com, confirming Rentals.com and Redfin share the same Rent. Network backend as described in sites.md."
+  },
+  {
+    "site": "Rentler",
+    "network": "Independent",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Directly fetched rentler.com's Grapevine, TX listings page (rentler.com/places-for-rent/tx/grapevine/) -- loaded successfully, showing 31 real results (1705 Chris Craft Dr, 625 Red Bud Lane, 3000 Grapevine Mills Pkwy, etc.). No listing matched 'The Mark at Grapevine' or 4600 State Highway 360."
+  },
+  {
+    "site": "Show Me The Rent",
+    "network": "Independent (regional, Missouri-focused)",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:showmetherent.com search returned genuine showmetherent.com pages, but all for a different Grapevine listing (3222 Mapleridge Dr) and general Grapevine category pages -- no match for the target. Site is Missouri-focused per sites.md, so a DFW, TX property being absent is expected/legitimate."
+  },
+  {
+    "site": "Trulia",
+    "network": "Zillow Rental Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:trulia.com search returned genuine trulia.com pages for the immediate area, including a building page for 'MAA Grapevine' and a nearby home listing, confirming the domain is indexed, but no page matched the target property name or address."
+  },
+  {
+    "site": "Uloop",
+    "network": "Uloop Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Uloop uses city/campus subdomains (e.g. tx.uloop.com, unt.uloop.com). Fetched tx.uloop.com/housing?htf=1 directly -- page loaded (labeled 'This listing has expired' with related listings shown) and general Grapevine-area student listings were found via search (e.g. 1408 Tiffany Forest Ln), confirming the network is reachable, but no listing matched the target."
+  },
+  {
+    "site": "UniversityParent",
+    "network": "Uloop Network",
+    "outcome": "unable_to_verify",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "WebFetch returned completely blank/empty content on four separate attempts across different URLs on this domain (homepage, /off-campus-housing/, /guides/, /twu/), suggesting a JS-rendered page the fetch tool cannot execute. site:universityparent.com search also returned zero indexed pages from the domain itself for Grapevine or the target property. Could not verify by search or fetch."
+  },
+  {
+    "site": "Zillow",
+    "network": "Zillow Rental Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Zillow is extensively indexed for this exact corridor (site:zillow.com searches surfaced multiple genuine zillow.com pages for 4501 State Highway 360 -- 'Trailwinds Grapevine' and 'Marlowe Grapevine' -- plus the 76051 rentals/apartments hub pages), but no page matched 'The Mark at Grapevine' or 4600 State Highway 360. A supplementary direct-fetch attempt to a guessed Zillow listing URL was blocked with HTTP 403 Forbidden, consistent with sites.md's warning about anti-bot measures -- so this not_found rests on search-engine evidence rather than a direct page load."
+  },
+  {
+    "site": "Zumper",
+    "network": "Independent",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:zumper.com search returned genuine zumper.com pages for 4501 State Highway 360 (Trailwinds Grapevine building page and address page), confirming the domain is indexed for this street, but no match for the target property."
+  }
+]
