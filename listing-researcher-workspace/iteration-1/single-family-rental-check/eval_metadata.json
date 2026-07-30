@@ -1,0 +1,13 @@
+{
+  "eval_id": 2,
+  "eval_name": "single-family-rental-check",
+  "prompt": "We manage a single-family rental called 'Elm Street House' at 812 Elm St, Waco, TX 76706. Can you check if it's showing up on Zillow, Trulia, Zumper, and the other rental sites, plus pull phone numbers and status for each?",
+  "assertions": [
+    "Report covers all 15 named sites as distinct rows",
+    "Each row has a URL, phone, and status/outcome field (blank only when outcome is not_found or unable_to_verify)",
+    "Distinguishes not_found (searched, no match) from unable_to_verify (blocked/login-required) rather than collapsing both into one bucket",
+    "Does not fabricate a plausible-looking URL/phone for a site where no real listing was found",
+    "A CSV file was produced alongside the markdown table",
+    "Report ends with a summary line giving counts per outcome"
+  ]
+}
