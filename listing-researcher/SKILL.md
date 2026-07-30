@@ -20,11 +20,16 @@ Read `references/sites.md` before starting — it has the domain, network groupi
 For each site:
 
 1. Use web search scoped to the site's domain plus the property name/address (e.g. `site:zillow.com "123 Main St" Springfield`) to find a candidate listing page.
-2. Fetch the candidate page to confirm it's actually the property in question (matching address, not just a similar street name) and to read the phone number and status directly off the page rather than off a search snippet.
-3. Record one of these outcomes:
+2. If a candidate page turns up, fetch it to confirm it's actually the property in question (matching address, not just a similar street name) and to read the phone number and status directly off the page rather than off a search snippet.
+3. If no candidate page turns up, check whether the same search still returned *other* genuine pages from that domain for the same street or area. If it did, that's solid proof the site indexes that area and the absence of a match is a real "not found" — you don't need a page to fetch when there's nothing there to fetch. If it didn't, you don't yet know whether the domain covers that area at all; try the site's own address/city search before concluding anything.
+4. Record one of these outcomes:
    - **Listed** — found the exact property. Capture the listing URL, the contact phone number shown, and whatever the page states about status (e.g., "For Rent," "Available Now," a move-in date, or "Off Market"/"No longer available").
-   - **Not found** — you searched the site properly and found no matching listing. This is a real, useful result — the site is reachable and searchable, the property just isn't there.
-   - **Unable to verify** — the site blocked the search, required a login, returned a CAPTCHA, or otherwise couldn't be checked. Record the specific reason (don't just write "blocked"). `references/sites.md` flags which sites are likely to need this outcome (e.g., Rental Beast is an agent-facing B2B platform without a public consumer search).
+   - **Not found** — you searched the site properly (per step 3) and found no matching listing. This is a real, useful result — the site is reachable and searchable, the property just isn't there.
+   - **Unable to verify** — you couldn't reach a confident answer either way. Record the *specific* reason, and keep two causes distinct because they mean different things to the user:
+     - the **site itself** blocked you — a login wall, CAPTCHA, or 403 from the site's own server. `references/sites.md` flags which sites are prone to this (e.g., Zillow/Zumper rate-limiting, Rental Beast being agent-only).
+     - your **fetch tool** refused the domain outright before ever reaching the site (a client-side tool restriction, not something the site did). This still counts as unable-to-verify, but say so precisely (e.g., "fetch tool cannot access this domain") rather than implying the site blocked you — and if the search results already showed enough on their own (a genuine snippet with matching address, phone, status), it's fine to use that instead of leaving the row blank, since you don't need a successful fetch when the search already answered the question.
+
+Never guess a listing URL by copying another site's URL pattern and fetching it speculatively — a guessed URL that 404s doesn't confirm the listing doesn't exist (you don't know if the pattern was even right), and one that happens to load something could get misattributed as real data. If you don't have a real link from search or the site's own search UI, you don't have a candidate — fall back to step 3's reasoning instead.
 
 Don't guess or infer a phone number or status from a different site's data — each row should reflect only what that site itself shows. If a site shows a masked/click-to-reveal number (common on Zumper and some Zillow Rental Network listings), report it as shown (e.g., "masked — reveal via site") rather than leaving it blank.
 
