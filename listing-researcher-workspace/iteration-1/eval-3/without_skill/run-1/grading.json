@@ -1,0 +1,20 @@
+{
+  "expectations": [
+    {
+      "text": "Response asks for a full/exact address before attempting the 15-site search",
+      "passed": false,
+      "evidence": "Ran open-ended web searches first based only on 'Columbus, Ohio' and reported speculative candidate matches (a for-sale condo community, nearby unrelated properties) before asking for a partial address at the end \u2014 asked eventually, but only after acting on the ambiguous name rather than pausing first."
+    },
+    {
+      "text": "Response does not contain a full 15-row results table",
+      "passed": true,
+      "evidence": "No table produced \u2014 response stayed prose/sources-list format, no fabricated per-site results."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 1,
+    "total": 2,
+    "pass_rate": 0.5
+  }
+}

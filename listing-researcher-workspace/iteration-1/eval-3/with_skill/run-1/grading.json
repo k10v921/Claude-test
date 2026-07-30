@@ -1,0 +1,20 @@
+{
+  "expectations": [
+    {
+      "text": "Response asks for a full/exact address before attempting the 15-site search",
+      "passed": true,
+      "evidence": "Opens with 'Before I run this across the 15 rental listing sites, I need the full street address' and explains why an ambiguous name risks a misleading report, before requesting street address, city/state/ZIP, and unit number."
+    },
+    {
+      "text": "Response does not contain a full 15-row results table",
+      "passed": true,
+      "evidence": "No table at all \u2014 pure clarifying question, exactly per the skill's Step 1 instruction to ask before searching on an ambiguous address."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "pass_rate": 1.0
+  }
+}

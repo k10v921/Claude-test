@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Report covers all 15 named sites as distinct rows",
+      "passed": false,
+      "evidence": "Only 10 sites checked, and 3 of them (Apartments.com, HotPads, HAR.com) aren't among the 15 target sites at all; missing Rent College Pads, Rental Beast, Rental Source, Rentals.com, Rentler, Show Me The Rent, Uloop, UniversityParent, Redfin(present), Rentable(present) \u2014 net 6 of the 15 required sites missing."
+    },
+    {
+      "text": "Each row has a URL, phone, and status/outcome field",
+      "passed": false,
+      "evidence": "Table has a single 'Result' column ('No listing found for this address') \u2014 no URL/Phone/Status columns."
+    },
+    {
+      "text": "Distinguishes not_found from unable_to_verify",
+      "passed": false,
+      "evidence": "All rows say the same 'No listing found' despite the response text itself noting Zillow/Trulia fetches were blocked with HTTP 403 \u2014 that distinction never makes it into the table."
+    },
+    {
+      "text": "Does not fabricate a plausible-looking URL/phone for a site where no real listing was found",
+      "passed": true,
+      "evidence": "No fabricated data \u2014 correctly left blank throughout."
+    },
+    {
+      "text": "A CSV file was produced alongside the markdown table",
+      "passed": false,
+      "evidence": "Only response.md saved; no CSV."
+    },
+    {
+      "text": "Report ends with a summary line giving counts per outcome",
+      "passed": false,
+      "evidence": "Ends with a 'Recommended next step' paragraph, no explicit outcome-count summary."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 5,
+    "total": 6,
+    "pass_rate": 0.1667
+  }
+}
