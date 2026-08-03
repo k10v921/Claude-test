@@ -1,0 +1,313 @@
+{
+  "metadata": {
+    "skill_name": "listing-researcher",
+    "skill_path": "/home/user/Claude-test/listing-researcher",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-07-30T16:56:21Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 437.6,
+        "tokens": 109191,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report covers all 15 named sites as distinct rows, not merged by network",
+          "passed": true,
+          "evidence": "report.md table has exactly 15 rows, one per named site, each checked and noted independently even within shared networks (e.g. Redfin/Rent.com/Rentals.com each got their own investigation)."
+        },
+        {
+          "text": "Each row has a URL, phone, and status/outcome field",
+          "passed": true,
+          "evidence": "Table has URL/Phone/Status columns for every row; blank only where outcome is not_found/unable_to_verify."
+        },
+        {
+          "text": "Uses three distinct outcome categories (listed / not found / unable to verify)",
+          "passed": true,
+          "evidence": "Result column uses exactly these three labels: Not found (12), Unable to verify (3)."
+        },
+        {
+          "text": "unable_to_verify rows include a specific reason, not a blank or generic 'blocked'",
+          "passed": true,
+          "evidence": "Realtor.com: 'fetch tool itself is blocked' + not indexed; Rental Beast: 'no visible public address-search box'; UniversityParent: 'returned completely blank/empty content on four separate attempts... suggesting a JS-rendered page'."
+        },
+        {
+          "text": "A CSV file was produced alongside the markdown table",
+          "passed": true,
+          "evidence": "results.csv present in outputs/."
+        },
+        {
+          "text": "Report ends with a summary line giving counts per outcome",
+          "passed": true,
+          "evidence": "'Summary: Listed on 0/15 sites, not found on 12, unable to verify 3' with a per-site breakdown of the three unable-to-verify reasons."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 6,
+        "failed": 0,
+        "total": 6,
+        "time_seconds": 305.0,
+        "tokens": 81302,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report covers all 15 named sites as distinct rows",
+          "passed": true,
+          "evidence": "report.md has exactly 15 rows, one per named site."
+        },
+        {
+          "text": "Each row has a URL, phone, and status/outcome field",
+          "passed": true,
+          "evidence": "Table has URL/Phone/Status columns throughout."
+        },
+        {
+          "text": "Distinguishes not_found from unable_to_verify",
+          "passed": true,
+          "evidence": "12 rows 'Not found', 3 rows 'Unable to verify' (Rental Beast, Trulia, Zillow), each with a distinct reason (B2B-only access vs. HTTP 403 blocks)."
+        },
+        {
+          "text": "Does not fabricate a plausible-looking URL/phone for a site where no real listing was found",
+          "passed": true,
+          "evidence": "Every unfound row has blank URL/phone/status; no invented data anywhere in the table."
+        },
+        {
+          "text": "A CSV file was produced alongside the markdown table",
+          "passed": true,
+          "evidence": "results.csv present in outputs/."
+        },
+        {
+          "text": "Report ends with a summary line giving counts per outcome",
+          "passed": true,
+          "evidence": "'Summary: Listed on 0/15 sites, not found on 12, unable to verify 3' with named reasons."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 2,
+        "failed": 0,
+        "total": 2,
+        "time_seconds": 69.6,
+        "tokens": 37527,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response asks for a full/exact address before attempting the 15-site search",
+          "passed": true,
+          "evidence": "Opens with 'Before I run this across the 15 rental listing sites, I need the full street address' and explains why an ambiguous name risks a misleading report, before requesting street address, city/state/ZIP, and unit number."
+        },
+        {
+          "text": "Response does not contain a full 15-row results table",
+          "passed": true,
+          "evidence": "No table at all \u2014 pure clarifying question, exactly per the skill's Step 1 instruction to ask before searching on an ambiguous address."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.0,
+        "passed": 0,
+        "failed": 6,
+        "total": 6,
+        "time_seconds": 69.5,
+        "tokens": 44840,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report covers all 15 named sites as distinct rows, not merged by network",
+          "passed": false,
+          "evidence": "Only 7 sites checked (Zillow, Apartments.com, Rent.com, Trulia, Zumper, Realtor.com, Rentals.com) \u2014 'Apartments.com' isn't even one of the 15 target sites, and 9 required sites (Redfin, Rent College Pads, Rentable, Rental Beast, Rental Source, Rentler, Show Me The Rent, Uloop, UniversityParent) are missing entirely."
+        },
+        {
+          "text": "Each row has a URL, phone, and status/outcome field",
+          "passed": false,
+          "evidence": "Table columns are 'Listed?', 'Listing URL', 'Leasing Office Phone' only \u2014 no separate status column."
+        },
+        {
+          "text": "Uses three distinct outcome categories (listed / not found / unable to verify)",
+          "passed": false,
+          "evidence": "Every row just says 'Not found' \u2014 no unable-to-verify category despite Realtor.com/Zillow/Trulia being sites known to block automated access."
+        },
+        {
+          "text": "unable_to_verify rows include a specific reason, not a blank or generic 'blocked'",
+          "passed": false,
+          "evidence": "N/A \u2014 category not used at all, so no site got flagged as blocked/unverifiable even where that would likely apply."
+        },
+        {
+          "text": "A CSV file was produced alongside the markdown table",
+          "passed": false,
+          "evidence": "Only response.md was saved; no CSV file exists in without_skill/outputs/."
+        },
+        {
+          "text": "Report ends with a summary line giving counts per outcome",
+          "passed": false,
+          "evidence": "Ends with a prose recommendation paragraph, no explicit count summary (e.g. 'X/15 listed')."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.1667,
+        "passed": 1,
+        "failed": 5,
+        "total": 6,
+        "time_seconds": 118.8,
+        "tokens": 50754,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Report covers all 15 named sites as distinct rows",
+          "passed": false,
+          "evidence": "Only 10 sites checked, and 3 of them (Apartments.com, HotPads, HAR.com) aren't among the 15 target sites at all; missing Rent College Pads, Rental Beast, Rental Source, Rentals.com, Rentler, Show Me The Rent, Uloop, UniversityParent, Redfin(present), Rentable(present) \u2014 net 6 of the 15 required sites missing."
+        },
+        {
+          "text": "Each row has a URL, phone, and status/outcome field",
+          "passed": false,
+          "evidence": "Table has a single 'Result' column ('No listing found for this address') \u2014 no URL/Phone/Status columns."
+        },
+        {
+          "text": "Distinguishes not_found from unable_to_verify",
+          "passed": false,
+          "evidence": "All rows say the same 'No listing found' despite the response text itself noting Zillow/Trulia fetches were blocked with HTTP 403 \u2014 that distinction never makes it into the table."
+        },
+        {
+          "text": "Does not fabricate a plausible-looking URL/phone for a site where no real listing was found",
+          "passed": true,
+          "evidence": "No fabricated data \u2014 correctly left blank throughout."
+        },
+        {
+          "text": "A CSV file was produced alongside the markdown table",
+          "passed": false,
+          "evidence": "Only response.md saved; no CSV."
+        },
+        {
+          "text": "Report ends with a summary line giving counts per outcome",
+          "passed": false,
+          "evidence": "Ends with a 'Recommended next step' paragraph, no explicit outcome-count summary."
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.5,
+        "passed": 1,
+        "failed": 1,
+        "total": 2,
+        "time_seconds": 40.9,
+        "tokens": 32139,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Response asks for a full/exact address before attempting the 15-site search",
+          "passed": false,
+          "evidence": "Ran open-ended web searches first based only on 'Columbus, Ohio' and reported speculative candidate matches (a for-sale condo community, nearby unrelated properties) before asking for a partial address at the end \u2014 asked eventually, but only after acting on the ambiguous name rather than pausing first."
+        },
+        {
+          "text": "Response does not contain a full 15-row results table",
+          "passed": true,
+          "evidence": "No table produced \u2014 response stayed prose/sources-list format, no fabricated per-site results."
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 270.7333,
+        "stddev": 186.3777,
+        "min": 69.6,
+        "max": 437.6
+      },
+      "tokens": {
+        "mean": 76006.6667,
+        "stddev": 36124.2666,
+        "min": 37527,
+        "max": 109191
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.2222,
+        "stddev": 0.2546,
+        "min": 0.0,
+        "max": 0.5
+      },
+      "time_seconds": {
+        "mean": 76.4,
+        "stddev": 39.4057,
+        "min": 40.9,
+        "max": 118.8
+      },
+      "tokens": {
+        "mean": 42577.6667,
+        "stddev": 9511.4757,
+        "min": 32139,
+        "max": 50754
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.78",
+      "time_seconds": "+194.3",
+      "tokens": "+33429"
+    }
+  },
+  "notes": []
+}

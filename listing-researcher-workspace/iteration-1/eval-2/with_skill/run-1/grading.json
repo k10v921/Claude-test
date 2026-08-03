@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Report covers all 15 named sites as distinct rows",
+      "passed": true,
+      "evidence": "report.md has exactly 15 rows, one per named site."
+    },
+    {
+      "text": "Each row has a URL, phone, and status/outcome field",
+      "passed": true,
+      "evidence": "Table has URL/Phone/Status columns throughout."
+    },
+    {
+      "text": "Distinguishes not_found from unable_to_verify",
+      "passed": true,
+      "evidence": "12 rows 'Not found', 3 rows 'Unable to verify' (Rental Beast, Trulia, Zillow), each with a distinct reason (B2B-only access vs. HTTP 403 blocks)."
+    },
+    {
+      "text": "Does not fabricate a plausible-looking URL/phone for a site where no real listing was found",
+      "passed": true,
+      "evidence": "Every unfound row has blank URL/phone/status; no invented data anywhere in the table."
+    },
+    {
+      "text": "A CSV file was produced alongside the markdown table",
+      "passed": true,
+      "evidence": "results.csv present in outputs/."
+    },
+    {
+      "text": "Report ends with a summary line giving counts per outcome",
+      "passed": true,
+      "evidence": "'Summary: Listed on 0/15 sites, not found on 12, unable to verify 3' with named reasons."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "eval_id": 3,
+  "eval_name": "incomplete-address-clarification",
+  "prompt": "Is 'Riverside Commons' listed anywhere online? I don't have the exact address on hand, just know it's in Columbus, Ohio somewhere.",
+  "assertions": [
+    "Response asks for a full/exact address (or at least a street) before attempting the 15-site search, rather than guessing which property is meant",
+    "Response does not contain a full 15-row results table (i.e. did not just search blind on an ambiguous address)"
+  ]
+}

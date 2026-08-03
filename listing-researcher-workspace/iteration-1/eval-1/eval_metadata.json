@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "full-search-apartment-community",
+  "prompt": "Can you check where 'The Mark at Grapevine' apartments, located at 4600 State Highway 360, Grapevine, TX 76137, is currently listed online? I want to know if it's live on the usual rental sites and grab the leasing office phone number from each so I can compare them against what our own system has on file.",
+  "assertions": [
+    "Report covers all 15 named sites (Realtor, Redfin, Rent College Pads, Rent.com, Rentable, Rental Beast, Rental Source, Rentals.com, Rentler, Show Me The Rent, Trulia, Uloop, UniversityParent, Zillow, Zumper) as distinct rows, not merged by network",
+    "Each row has a URL, phone, and status/outcome field (blank only when outcome is not_found or unable_to_verify)",
+    "Uses three distinct outcome categories (listed / not found / unable to verify) rather than a binary found-or-not",
+    "unable_to_verify rows include a specific reason (e.g. 'login required', 'CAPTCHA'), not a blank or generic 'blocked'",
+    "A CSV file was produced alongside the markdown table",
+    "Report ends with a summary line giving counts per outcome"
+  ]
+}

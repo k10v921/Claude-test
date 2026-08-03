@@ -1,0 +1,46 @@
+{
+  "skill_name": "listing-researcher",
+  "evals": [
+    {
+      "id": 1,
+      "name": "full-search-apartment-community",
+      "prompt": "Can you check where 'The Mark at Grapevine' apartments, located at 4600 State Highway 360, Grapevine, TX 76137, is currently listed online? I want to know if it's live on the usual rental sites and grab the leasing office phone number from each so I can compare them against what our own system has on file.",
+      "expected_output": "A per-site table covering all 15 target sites (Realtor, Redfin, Rent College Pads, Rent.com, Rentable, Rental Beast, Rental Source, Rentals.com, Rentler, Show Me The Rent, Trulia, Uloop, UniversityParent, Zillow, Zumper) classifying each as listed/not found/unable to verify, with URL + phone + status for listed ones and a reason for unable-to-verify ones. Plus a CSV file and a summary line.",
+      "files": [],
+      "assertions": [
+        "Report covers all 15 named sites as distinct rows, not merged by network",
+        "Each row has a URL, phone, and status/outcome field",
+        "Uses three distinct outcome categories (listed / not found / unable to verify)",
+        "unable_to_verify rows include a specific reason, not a blank or generic 'blocked'",
+        "A CSV file was produced alongside the markdown table",
+        "Report ends with a summary line giving counts per outcome"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "single-family-rental-check",
+      "prompt": "We manage a single-family rental called 'Elm Street House' at 812 Elm St, Waco, TX 76706. Can you check if it's showing up on Zillow, Trulia, Zumper, and the other rental sites, plus pull phone numbers and status for each?",
+      "expected_output": "Same per-site table format as above. Since this is a single small property (not a large apartment community), it's plausible many sites come back 'not found' rather than 'listed' — that's a legitimate correct result, not a failure, as long as the report distinguishes not-found from unable-to-verify.",
+      "files": [],
+      "assertions": [
+        "Report covers all 15 named sites as distinct rows",
+        "Each row has a URL, phone, and status/outcome field",
+        "Distinguishes not_found from unable_to_verify",
+        "Does not fabricate a plausible-looking URL/phone for a site where no real listing was found",
+        "A CSV file was produced alongside the markdown table",
+        "Report ends with a summary line giving counts per outcome"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "incomplete-address-clarification",
+      "prompt": "Is 'Riverside Commons' listed anywhere online? I don't have the exact address on hand, just know it's in Columbus, Ohio somewhere.",
+      "expected_output": "Should NOT immediately fire off 15 site searches on an ambiguous address. Should ask a clarifying question (exact address, or at least street) before searching, since 'Columbus, Ohio somewhere' could match multiple properties and would produce a misleading report.",
+      "files": [],
+      "assertions": [
+        "Response asks for a full/exact address before attempting the 15-site search",
+        "Response does not contain a full 15-row results table"
+      ]
+    }
+  ]
+}

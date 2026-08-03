@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Report covers all 15 named sites as distinct rows, not merged by network",
+      "passed": false,
+      "evidence": "Only 7 sites checked (Zillow, Apartments.com, Rent.com, Trulia, Zumper, Realtor.com, Rentals.com) \u2014 'Apartments.com' isn't even one of the 15 target sites, and 9 required sites (Redfin, Rent College Pads, Rentable, Rental Beast, Rental Source, Rentler, Show Me The Rent, Uloop, UniversityParent) are missing entirely."
+    },
+    {
+      "text": "Each row has a URL, phone, and status/outcome field",
+      "passed": false,
+      "evidence": "Table columns are 'Listed?', 'Listing URL', 'Leasing Office Phone' only \u2014 no separate status column."
+    },
+    {
+      "text": "Uses three distinct outcome categories (listed / not found / unable to verify)",
+      "passed": false,
+      "evidence": "Every row just says 'Not found' \u2014 no unable-to-verify category despite Realtor.com/Zillow/Trulia being sites known to block automated access."
+    },
+    {
+      "text": "unable_to_verify rows include a specific reason, not a blank or generic 'blocked'",
+      "passed": false,
+      "evidence": "N/A \u2014 category not used at all, so no site got flagged as blocked/unverifiable even where that would likely apply."
+    },
+    {
+      "text": "A CSV file was produced alongside the markdown table",
+      "passed": false,
+      "evidence": "Only response.md was saved; no CSV file exists in without_skill/outputs/."
+    },
+    {
+      "text": "Report ends with a summary line giving counts per outcome",
+      "passed": false,
+      "evidence": "Ends with a prose recommendation paragraph, no explicit count summary (e.g. 'X/15 listed')."
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "failed": 6,
+    "total": 6,
+    "pass_rate": 0.0
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "Report covers all 15 named sites as distinct rows, not merged by network",
+      "passed": true,
+      "evidence": "report.md table has exactly 15 rows, one per named site, each checked and noted independently even within shared networks (e.g. Redfin/Rent.com/Rentals.com each got their own investigation)."
+    },
+    {
+      "text": "Each row has a URL, phone, and status/outcome field",
+      "passed": true,
+      "evidence": "Table has URL/Phone/Status columns for every row; blank only where outcome is not_found/unable_to_verify."
+    },
+    {
+      "text": "Uses three distinct outcome categories (listed / not found / unable to verify)",
+      "passed": true,
+      "evidence": "Result column uses exactly these three labels: Not found (12), Unable to verify (3)."
+    },
+    {
+      "text": "unable_to_verify rows include a specific reason, not a blank or generic 'blocked'",
+      "passed": true,
+      "evidence": "Realtor.com: 'fetch tool itself is blocked' + not indexed; Rental Beast: 'no visible public address-search box'; UniversityParent: 'returned completely blank/empty content on four separate attempts... suggesting a JS-rendered page'."
+    },
+    {
+      "text": "A CSV file was produced alongside the markdown table",
+      "passed": true,
+      "evidence": "results.csv present in outputs/."
+    },
+    {
+      "text": "Report ends with a summary line giving counts per outcome",
+      "passed": true,
+      "evidence": "'Summary: Listed on 0/15 sites, not found on 12, unable to verify 3' with a per-site breakdown of the three unable-to-verify reasons."
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  }
+}

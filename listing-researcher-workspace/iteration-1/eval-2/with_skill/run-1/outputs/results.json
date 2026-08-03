@@ -1,0 +1,137 @@
+[
+  {
+    "site": "Realtor.com",
+    "network": "Realtor.com (Move, Inc.)",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:realtor.com search for '812 Elm' Waco TX returned no matching listing, only unrelated Waco-area results. Direct WebFetch to realtor.com was blocked by the fetch tool itself (not the site), so this relies on search-engine indexing only, not a live site check."
+  },
+  {
+    "site": "Redfin",
+    "network": "Rent. Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:redfin.com search for '812 Elm St' Waco returned 812 Elm St listings in other states/cities plus a general Waco MLS listings page, but nothing at this address. Redfin's rental inventory is known to be thinner than for-sale."
+  },
+  {
+    "site": "Rent College Pads",
+    "network": "Independent (student housing)",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:rentcollegepads.com search found only unrelated 'Elm'-named properties in other cities and one unrelated Waco listing (1711 S 10th St); no match for Elm St. Coverage is campus-specific, so a non-student single-family home legitimately may not be listed here."
+  },
+  {
+    "site": "Rent.com",
+    "network": "Rent. Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:rent.com search returned general Waco rental hub pages (815 apartments, 235 houses) and unrelated Elm-named properties; no match for 812 Elm St."
+  },
+  {
+    "site": "Rentable",
+    "network": "Independent",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:rentable.co search returned Waco category pages and unrelated Elm properties, no match. Follow-up direct URL guess (rentable.co/tx/waco/812-elm-st) returned HTTP 404, consistent with no listing, though the URL pattern was a guess, not confirmed from a real Rentable link."
+  },
+  {
+    "site": "Rental Beast",
+    "network": "Independent (agent/MLS-facing)",
+    "outcome": "unable_to_verify",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Rental Beast is primarily a B2B/agent platform (Rental Beast Pro, MLS syndication, Apply Now). It has a public 'renters' search but it is JS-driven with no static/queryable URL found for a direct address lookup, and site:rentalbeast.com search turned up no indexed address pages at all. Could not directly confirm presence or absence."
+  },
+  {
+    "site": "Rental Source",
+    "network": "Independent (regional)",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "Directly fetched RentalSource's own Waco 76706 zip-code listing page (rentalsource.com/waco-tx-76706/, 69 total listings) and confirmed 812 Elm St is not among the addresses shown (checked first 20 of 69 shown on the page; did not paginate through the full set)."
+  },
+  {
+    "site": "Rentals.com",
+    "network": "Rent. Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:rentals.com search returned no matching listing; most results were other platforms' Waco pages, suggesting rentals.com individual listing pages are thinly indexed by search engines generally, not specific to this address."
+  },
+  {
+    "site": "Rentler",
+    "network": "Independent",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:rentler.com search plus a direct fetch of Rentler's Waco 'places for rent' results page found no matching address among results shown (only the first ~25 of 371 total Waco rentals were checked; did not page through the full inventory)."
+  },
+  {
+    "site": "Show Me The Rent",
+    "network": "Independent (regional, Missouri-focused)",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:showmetherent.com search of Waco listings returned real property-management client listings (Cromwell Management, Shamrock Property Management, Campus Realtors, individual addresses) but none at 812 Elm St. Site does actively serve the Waco market, so this is a meaningful not-found."
+  },
+  {
+    "site": "Trulia",
+    "network": "Zillow Rental Network",
+    "outcome": "unable_to_verify",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:trulia.com search found no matching listing among indexed pages (only nearby Elm St addresses in a different zip). A direct WebFetch to a plausible Trulia listing URL was blocked with HTTP 403. Trulia shares Zillow Group's anti-automation infrastructure, so an unindexed or JS-rendered-only listing cannot be ruled out."
+  },
+  {
+    "site": "Uloop",
+    "network": "Uloop Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:uloop.com search returned only generic Waco student-classifieds category pages (storage, housing index, roommates); no match for this address. Uloop's off-campus housing focus skews toward student rentals near local colleges, not general single-family homes."
+  },
+  {
+    "site": "UniversityParent",
+    "network": "Uloop Network",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "UniversityParent does maintain a Baylor University section (confirmed via site:universityparent.com baylor search), but its housing/apartments content is curated near-campus partner listings. Fetching the Baylor apartments page directly found no reference to 812 Elm St or 'Elm Street House.'"
+  },
+  {
+    "site": "Zillow",
+    "network": "Zillow Rental Network",
+    "outcome": "unable_to_verify",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:zillow.com search found no matching listing among indexed pages (only general 76706 zip and county pages). A direct WebFetch to Zillow's address-based URL was blocked with HTTP 403, consistent with sites.md's warning that Zillow rate-limits/CAPTCHAs automated requests. Cannot fully rule out an active listing given the block."
+  },
+  {
+    "site": "Zumper",
+    "network": "Independent",
+    "outcome": "not_found",
+    "url": "",
+    "phone": "",
+    "status": "",
+    "notes": "site:zumper.com search found no matching listing. A direct fetch to Zumper's canonical address-page URL pattern (zumper.com/address/812-elm-st-waco-tx-76706-usa, matching the pattern seen on other real Zumper listings in search results) returned a clean HTTP 404, not a CAPTCHA/block page — a real not-found signal rather than a block."
+  }
+]
