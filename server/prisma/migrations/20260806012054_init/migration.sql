@@ -1,0 +1,224 @@
+-- CreateTable
+CREATE TABLE "User" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "email" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "passwordHash" TEXT NOT NULL,
+    "role" TEXT NOT NULL DEFAULT 'READ_ONLY',
+    "active" BOOLEAN NOT NULL DEFAULT true,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
+);
+
+-- CreateTable
+CREATE TABLE "Property" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "externalId" TEXT,
+    "name" TEXT NOT NULL,
+    "address" TEXT NOT NULL,
+    "city" TEXT NOT NULL,
+    "state" TEXT NOT NULL,
+    "zip" TEXT NOT NULL,
+    "neighborhood" TEXT,
+    "propertyType" TEXT NOT NULL DEFAULT 'Multifamily',
+    "units" INTEGER NOT NULL DEFAULT 1,
+    "vacancyStatus" TEXT NOT NULL DEFAULT 'UNKNOWN',
+    "ownerName" TEXT,
+    "website" TEXT,
+    "phone" TEXT,
+    "email" TEXT,
+    "active" BOOLEAN NOT NULL DEFAULT true,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
+);
+
+-- CreateTable
+CREATE TABLE "Listing" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "propertyId" TEXT NOT NULL,
+    "source" TEXT NOT NULL,
+    "url" TEXT,
+    "isActive" BOOLEAN NOT NULL DEFAULT true,
+    "title" TEXT,
+    "description" TEXT,
+    "photoCount" INTEGER NOT NULL DEFAULT 0,
+    "hasVideo" BOOLEAN NOT NULL DEFAULT false,
+    "hasFloorPlan" BOOLEAN NOT NULL DEFAULT false,
+    "hasCTA" BOOLEAN NOT NULL DEFAULT false,
+    "phone" TEXT,
+    "price" REAL,
+    "reviewCount" INTEGER NOT NULL DEFAULT 0,
+    "averageRating" REAL,
+    "reviewVelocity" REAL,
+    "responseTimeHours" REAL,
+    "indexedPages" INTEGER,
+    "searchRank" INTEGER,
+    "lastCheckedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "Listing_propertyId_fkey" FOREIGN KEY ("propertyId") REFERENCES "Property" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "AuditRun" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "propertyId" TEXT NOT NULL,
+    "startedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "completedAt" DATETIME,
+    "status" TEXT NOT NULL DEFAULT 'RUNNING',
+    "triggeredBy" TEXT NOT NULL DEFAULT 'SYSTEM',
+    CONSTRAINT "AuditRun_propertyId_fkey" FOREIGN KEY ("propertyId") REFERENCES "Property" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "Rule" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "name" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "priority" TEXT NOT NULL DEFAULT 'MEDIUM',
+    "weight" INTEGER NOT NULL DEFAULT 1,
+    "enabled" BOOLEAN NOT NULL DEFAULT true,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL
+);
+
+-- CreateTable
+CREATE TABLE "RuleResult" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "auditRunId" TEXT NOT NULL,
+    "ruleId" TEXT NOT NULL,
+    "passed" BOOLEAN NOT NULL,
+    "discriminator" TEXT,
+    "details" TEXT,
+    "metadata" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "RuleResult_auditRunId_fkey" FOREIGN KEY ("auditRunId") REFERENCES "AuditRun" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "RuleResult_ruleId_fkey" FOREIGN KEY ("ruleId") REFERENCES "Rule" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "Action" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "propertyId" TEXT NOT NULL,
+    "ruleId" TEXT NOT NULL,
+    "discriminator" TEXT NOT NULL DEFAULT '',
+    "title" TEXT NOT NULL,
+    "description" TEXT NOT NULL,
+    "category" TEXT NOT NULL,
+    "priority" TEXT NOT NULL DEFAULT 'MEDIUM',
+    "status" TEXT NOT NULL DEFAULT 'OPEN',
+    "assignedToId" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL,
+    "closedAt" DATETIME,
+    "reopenCount" INTEGER NOT NULL DEFAULT 0,
+    CONSTRAINT "Action_propertyId_fkey" FOREIGN KEY ("propertyId") REFERENCES "Property" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "Action_ruleId_fkey" FOREIGN KEY ("ruleId") REFERENCES "Rule" ("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT "Action_assignedToId_fkey" FOREIGN KEY ("assignedToId") REFERENCES "User" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "ActionHistory" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "actionId" TEXT NOT NULL,
+    "eventType" TEXT NOT NULL,
+    "fromValue" TEXT,
+    "toValue" TEXT,
+    "actedById" TEXT,
+    "note" TEXT,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "ActionHistory_actionId_fkey" FOREIGN KEY ("actionId") REFERENCES "Action" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "ActionHistory_actedById_fkey" FOREIGN KEY ("actedById") REFERENCES "User" ("id") ON DELETE SET NULL ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "ActionComment" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "actionId" TEXT NOT NULL,
+    "authorId" TEXT NOT NULL,
+    "body" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "ActionComment_actionId_fkey" FOREIGN KEY ("actionId") REFERENCES "Action" ("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT "ActionComment_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "HealthScoreSnapshot" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "propertyId" TEXT NOT NULL,
+    "visibilityScore" REAL NOT NULL,
+    "marketingScore" REAL NOT NULL,
+    "leasingScore" REAL NOT NULL,
+    "reputationScore" REAL NOT NULL,
+    "complianceScore" REAL NOT NULL,
+    "overallScore" REAL NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "HealthScoreSnapshot_propertyId_fkey" FOREIGN KEY ("propertyId") REFERENCES "Property" ("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
+-- CreateTable
+CREATE TABLE "Notification" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "userId" TEXT,
+    "role" TEXT,
+    "title" TEXT NOT NULL,
+    "body" TEXT NOT NULL,
+    "read" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CreateIndex
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Property_externalId_key" ON "Property"("externalId");
+
+-- CreateIndex
+CREATE INDEX "Property_city_idx" ON "Property"("city");
+
+-- CreateIndex
+CREATE INDEX "Property_state_idx" ON "Property"("state");
+
+-- CreateIndex
+CREATE INDEX "Property_vacancyStatus_idx" ON "Property"("vacancyStatus");
+
+-- CreateIndex
+CREATE INDEX "Listing_propertyId_idx" ON "Listing"("propertyId");
+
+-- CreateIndex
+CREATE INDEX "Listing_source_idx" ON "Listing"("source");
+
+-- CreateIndex
+CREATE INDEX "AuditRun_propertyId_idx" ON "AuditRun"("propertyId");
+
+-- CreateIndex
+CREATE INDEX "AuditRun_startedAt_idx" ON "AuditRun"("startedAt");
+
+-- CreateIndex
+CREATE INDEX "RuleResult_auditRunId_idx" ON "RuleResult"("auditRunId");
+
+-- CreateIndex
+CREATE INDEX "RuleResult_ruleId_idx" ON "RuleResult"("ruleId");
+
+-- CreateIndex
+CREATE INDEX "Action_status_idx" ON "Action"("status");
+
+-- CreateIndex
+CREATE INDEX "Action_priority_idx" ON "Action"("priority");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Action_propertyId_ruleId_discriminator_key" ON "Action"("propertyId", "ruleId", "discriminator");
+
+-- CreateIndex
+CREATE INDEX "ActionHistory_actionId_idx" ON "ActionHistory"("actionId");
+
+-- CreateIndex
+CREATE INDEX "ActionComment_actionId_idx" ON "ActionComment"("actionId");
+
+-- CreateIndex
+CREATE INDEX "HealthScoreSnapshot_propertyId_idx" ON "HealthScoreSnapshot"("propertyId");
+
+-- CreateIndex
+CREATE INDEX "HealthScoreSnapshot_createdAt_idx" ON "HealthScoreSnapshot"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "Notification_userId_idx" ON "Notification"("userId");

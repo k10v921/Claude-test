@@ -1,0 +1,252 @@
+// WPM Property Visibility Intelligence Platform (PVIP)
+// Database schema. Uses SQLite by default for zero-config local/dev use;
+// point DATABASE_URL at Postgres/MySQL for production (see docs/DATABASE.md).
+//
+// Note: SQLite has no native enum type, so "enum-like" fields below are
+// plain Strings with the allowed values documented in a comment and
+// enforced by zod validation at the API boundary (see src/modules/**/routes).
+// Swapping the datasource provider to postgresql/mysql lets you promote
+// these back to real Prisma enums without changing application code.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Users & Roles
+// ---------------------------------------------------------------------------
+
+// UserRole: ADMINISTRATOR | EXECUTIVE | PROPERTY_MANAGER | MARKETING | LEASING | READ_ONLY
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("READ_ONLY")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedActions Action[]        @relation("AssignedTo")
+  comments        ActionComment[]
+  historyEvents   ActionHistory[] @relation("ActedBy")
+}
+
+// ---------------------------------------------------------------------------
+// Property Repository
+// ---------------------------------------------------------------------------
+
+// VacancyStatus: OCCUPIED | VACANT | PARTIALLY_VACANT | UNKNOWN
+model Property {
+  id          String   @id @default(cuid())
+  externalId  String?  @unique // AppFolio Property ID, when synced
+  name        String
+  address     String
+  city        String
+  state       String
+  zip         String
+  neighborhood String?
+  propertyType String  @default("Multifamily")
+  units        Int      @default(1)
+  vacancyStatus String  @default("UNKNOWN")
+  ownerName    String?
+  website      String?
+  phone        String?
+  email        String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  listings        Listing[]
+  auditRuns       AuditRun[]
+  actions         Action[]
+  healthSnapshots HealthScoreSnapshot[]
+
+  @@index([city])
+  @@index([state])
+  @@index([vacancyStatus])
+}
+
+// ListingSource: GOOGLE_SEARCH | GOOGLE_BUSINESS_PROFILE | GOOGLE_MAPS | GOOGLE_REVIEWS |
+//   ZILLOW | APARTMENTS_COM | RENT_COM | APARTMENT_FINDER | HOTPADS | REALTOR_COM |
+//   HOMES_COM | FACEBOOK_MARKETPLACE | CRAIGSLIST | OTHER
+model Listing {
+  id            String        @id @default(cuid())
+  propertyId    String
+  property      Property      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  source        String
+  url           String?
+  isActive      Boolean       @default(true)
+  title         String?
+  description   String?
+  photoCount    Int           @default(0)
+  hasVideo      Boolean       @default(false)
+  hasFloorPlan  Boolean       @default(false)
+  hasCTA        Boolean       @default(false)
+  phone         String?
+  price         Float?
+  reviewCount   Int           @default(0)
+  averageRating Float?
+  reviewVelocity Float?       // reviews per month, trailing 90 days
+  responseTimeHours Float?
+  indexedPages  Int?
+  searchRank    Int?
+  lastCheckedAt DateTime      @default(now())
+
+  @@index([propertyId])
+  @@index([source])
+}
+
+// ---------------------------------------------------------------------------
+// Audit Engine / Rule Engine
+// ---------------------------------------------------------------------------
+
+model AuditRun {
+  id          String      @id @default(cuid())
+  propertyId  String
+  property    Property    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  startedAt   DateTime    @default(now())
+  completedAt DateTime?
+  status      String      @default("RUNNING") // RUNNING | COMPLETED | FAILED
+  triggeredBy String      @default("SYSTEM")  // SYSTEM | USER:<id>
+  results     RuleResult[]
+
+  @@index([propertyId])
+  @@index([startedAt])
+}
+
+model Rule {
+  id          String   @id // stable machine key, e.g. "MISSING_PHOTOS"
+  name        String
+  description String
+  category    String   // Visibility | Marketing | Leasing | Reputation | Compliance
+  priority    String   @default("MEDIUM") // LOW | MEDIUM | HIGH | CRITICAL
+  weight      Int      @default(1)
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  results RuleResult[]
+  actions Action[]
+}
+
+model RuleResult {
+  id          String   @id @default(cuid())
+  auditRunId  String
+  auditRun    AuditRun @relation(fields: [auditRunId], references: [id], onDelete: Cascade)
+  ruleId      String
+  rule        Rule     @relation(fields: [ruleId], references: [id])
+  passed      Boolean
+  discriminator String? // e.g. listing source, for rules that fire per-channel
+  details     String?  // human-readable explanation
+  metadata    String?  // JSON blob of raw values evaluated
+  createdAt   DateTime @default(now())
+
+  @@index([auditRunId])
+  @@index([ruleId])
+}
+
+// ---------------------------------------------------------------------------
+// Recommendation / Action Workflow Engine
+// ---------------------------------------------------------------------------
+
+// ActionStatus: OPEN | NEEDS_REVIEW | CLOSED
+// ActionPriority: LOW | MEDIUM | HIGH | CRITICAL
+model Action {
+  id            String   @id @default(cuid())
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  ruleId        String
+  rule          Rule     @relation(fields: [ruleId], references: [id])
+  discriminator String   @default("") // part of the dedup key; "" when rule is property-wide
+  title         String
+  description   String
+  category      String
+  priority      String   @default("MEDIUM")
+  status        String   @default("OPEN")
+  assignedToId  String?
+  assignedTo    User?    @relation("AssignedTo", fields: [assignedToId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  closedAt      DateTime?
+  reopenCount   Int      @default(0)
+
+  history  ActionHistory[]
+  comments ActionComment[]
+
+  // Enforces "no duplicate Actions for the same (Property ID + Rule ID + Discriminator)"
+  // while still allowing history: only one *non-closed* action per key is created by the
+  // recommendation engine; see RecommendationEngine for the dedup logic.
+  @@unique([propertyId, ruleId, discriminator], name: "dedupKey")
+  @@index([status])
+  @@index([priority])
+}
+
+// ActionHistoryEventType: CREATED | UPDATED | STATUS_CHANGED | ASSIGNED | REOPENED | CLOSED | COMMENTED
+model ActionHistory {
+  id          String   @id @default(cuid())
+  actionId    String
+  action      Action   @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  eventType   String
+  fromValue   String?
+  toValue     String?
+  actedById   String?
+  actedBy     User?    @relation("ActedBy", fields: [actedById], references: [id])
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([actionId])
+}
+
+model ActionComment {
+  id        String   @id @default(cuid())
+  actionId  String
+  action    Action   @relation(fields: [actionId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([actionId])
+}
+
+// ---------------------------------------------------------------------------
+// Property Health
+// ---------------------------------------------------------------------------
+
+model HealthScoreSnapshot {
+  id                String   @id @default(cuid())
+  propertyId        String
+  property          Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  visibilityScore   Float
+  marketingScore    Float
+  leasingScore      Float
+  reputationScore   Float
+  complianceScore   Float
+  overallScore      Float
+  createdAt         DateTime @default(now())
+
+  @@index([propertyId])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Notifications
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String?
+  role      String?
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}

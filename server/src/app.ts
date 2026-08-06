@@ -1,0 +1,36 @@
+import "express-async-errors";
+import express from "express";
+import cors from "cors";
+import { authRouter } from "./modules/auth/authRoutes";
+import { propertyRouter } from "./modules/properties/propertyRoutes";
+import { auditRouter } from "./modules/audit/auditRoutes";
+import { actionRouter } from "./modules/actions/actionRoutes";
+import { dashboardRouter } from "./modules/dashboards/dashboardRoutes";
+import { reportRouter } from "./modules/reports/reportRoutes";
+import { ruleRouter } from "./modules/rules/ruleRoutes";
+import { userRouter } from "./modules/users/userRoutes";
+import { notificationRouter } from "./modules/notifications/notificationRoutes";
+import { errorHandler } from "./middleware/errorHandler";
+
+export function createApp() {
+  const app = express();
+
+  app.use(cors());
+  app.use(express.json());
+
+  app.get("/health", (_req, res) => res.json({ status: "ok" }));
+
+  app.use("/api/auth", authRouter);
+  app.use("/api/properties", propertyRouter);
+  app.use("/api/audits", auditRouter);
+  app.use("/api/actions", actionRouter);
+  app.use("/api/dashboards", dashboardRouter);
+  app.use("/api/reports", reportRouter);
+  app.use("/api/admin/rules", ruleRouter);
+  app.use("/api/admin/users", userRouter);
+  app.use("/api/notifications", notificationRouter);
+
+  app.use(errorHandler);
+
+  return app;
+}
