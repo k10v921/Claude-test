@@ -1,19 +1,22 @@
 // WPM Property Visibility Intelligence Platform (PVIP)
-// Database schema. Uses SQLite by default for zero-config local/dev use;
-// point DATABASE_URL at Postgres/MySQL for production (see docs/DATABASE.md).
+// Database schema. Targets Postgres (e.g. a free Neon database — see
+// docs/DEPLOYMENT.md) so it works on free hosting tiers, which don't offer
+// persistent disks for a SQLite file.
 //
-// Note: SQLite has no native enum type, so "enum-like" fields below are
-// plain Strings with the allowed values documented in a comment and
-// enforced by zod validation at the API boundary (see src/modules/**/routes).
-// Swapping the datasource provider to postgresql/mysql lets you promote
-// these back to real Prisma enums without changing application code.
+// Note: "enum-like" fields below (role, status, priority, listing source,
+// etc.) are plain Strings rather than native Prisma `enum`s, with the
+// allowed values documented in a comment and enforced by zod validation at
+// the API boundary (see src/modules/**/routes). This was originally to
+// support SQLite (no native enum type); kept on Postgres too so the same
+// schema/migrations work against either provider without edits — promote
+// them to real `enum` blocks if you want DB-level enforcement.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

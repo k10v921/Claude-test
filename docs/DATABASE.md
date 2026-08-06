@@ -1,8 +1,9 @@
 # Database
 
-Schema source of truth: `server/prisma/schema.prisma`. Default provider is
-SQLite (zero-config local/dev); see [Switching to Postgres](#switching-to-postgres)
-to run this at production scale.
+Schema source of truth: `server/prisma/schema.prisma`. The provider is
+Postgres — locally that's whatever Postgres instance `DATABASE_URL` points
+at (see `server/.env.example`); for a free deployment it's a free hosted
+Postgres database (Neon, Supabase, ...) — see `docs/DEPLOYMENT.md`.
 
 ## Entity relationship overview
 
@@ -36,10 +37,10 @@ audits/actions referencing a retired property remain intact.
 One row per (property, external source) — the property's presence on a
 given channel: Google Search/Business Profile/Maps/Reviews, or a
 syndication site (Zillow, Apartments.com, etc.; `source: "OTHER"` covers any
-future partner without a migration). Refreshed on every audit run via
-upsert (latest row per `(propertyId, source)` is found and updated, since
-SQLite can't express that as a native composite unique key alongside the
-adapter's create-or-update flow — see `auditEngine.ts`).
+future partner without a migration). Refreshed on every audit run: the
+latest row per `(propertyId, source)` is looked up and updated in place
+rather than via a native composite-unique upsert, since a property can
+have multiple historical rows per source over time — see `auditEngine.ts`.
 
 ### AuditRun / RuleResult
 `AuditRun` is one audit execution for one property (`status`: `RUNNING |
@@ -93,15 +94,17 @@ a `role`. The extension point for outbound channels (email/SMS/Slack) — see
 
 ## Why enum-like columns are plain strings
 
-SQLite has no native enum type. Columns that are conceptually enums (
-`User.role`, `Property.vacancyStatus`, `Listing.source`, `Action.status`,
-`Action.priority`, `ActionHistory.eventType`) are `String` in the schema,
-with the allowed values documented in a comment directly above each model
-and enforced by `zod` schemas at the API boundary (see any `routes.ts`).
-Switching `datasource.provider` to `postgresql` or `mysql` lets you promote
-these back to real Prisma `enum` blocks with no application code changes —
-Prisma's schema is written to make that a mechanical follow-up, not a
-rewrite.
+Columns that are conceptually enums (`User.role`, `Property.vacancyStatus`,
+`Listing.source`, `Action.status`, `Action.priority`,
+`ActionHistory.eventType`) are `String` in the schema rather than native
+Prisma `enum`s, with the allowed values documented in a comment directly
+above each model and enforced by `zod` schemas at the API boundary (see any
+`routes.ts`). This is a holdover from the project's original SQLite target
+(SQLite has no native enum type); it was kept after moving to Postgres
+because it costs nothing at this scale and means the schema doesn't
+special-case the provider. Promote a column to a real Prisma `enum` block
+if you want the database itself — not just the API layer — to reject
+invalid values; it's a mechanical change, not a rewrite.
 
 One consequence to know about: `ORDER BY` on these string columns is
 **alphabetical**, not semantic. The application never asks the database to
@@ -109,15 +112,17 @@ sort by `priority`; see `server/src/modules/actions/priority.ts` for the
 severity-rank comparator used instead everywhere actions must be
 priority-ordered.
 
-## Switching to Postgres
+## Local development database
 
-1. In `server/prisma/schema.prisma`, set `datasource.provider = "postgresql"`.
-2. Point `DATABASE_URL` at your Postgres instance (`server/.env`).
-3. Optionally promote the string "enum-like" columns listed above back to
-   real `enum` blocks — recommended at scale for storage/index efficiency
-   and DB-level integrity, not required for correctness (the app already
-   validates values at the API boundary).
-4. Run `npx prisma migrate dev` to generate and apply a fresh migration
-   against Postgres, then `npm run seed` if you want the demo portfolio.
+Point `DATABASE_URL` at any Postgres instance — a local install (`server/
+.env.example` has the connection string for the default local user/db), a
+Docker container, or a free Neon/Supabase branch if you don't want to
+install Postgres locally at all. Then:
 
-No application code changes are required beyond step 3.
+```bash
+npx prisma migrate dev   # applies server/prisma/migrations, generates the client
+npm run seed                # optional demo portfolio
+```
+
+`prisma/migrations/` is committed and Postgres-specific; there is no SQLite
+fallback.

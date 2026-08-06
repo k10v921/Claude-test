@@ -216,19 +216,24 @@ routes (e.g. only Administrators manage rules, users, and property records).
 Passwords are hashed with bcrypt; nothing sensitive is ever returned from
 the API (`passwordHash` is excluded from every user-facing select).
 
-## Why SQLite, and how to scale past it
+## Database: Postgres, and why "enum-like" columns are plain strings
 
-The Prisma schema (`server/prisma/schema.prisma`) targets SQLite so the
-whole stack runs with zero external setup. SQLite has no native enum type,
-so "enum-like" columns (roles, statuses, priorities, listing sources) are
-plain `String` columns with the allowed values documented in a schema
-comment and enforced by `zod` validation at the API boundary — switching
-`datasource.provider` to `postgresql` lets you promote them back to real
-Prisma enums with no application code changes. For the "10,000+ properties"
-target in §18, point `DATABASE_URL` at Postgres (see `docs/DEPLOYMENT.md`);
-every hot path already queries through indexed foreign keys
-(`propertyId`, `status`, `priority`, `auditRunId`, etc. are all indexed in
-the schema).
+The Prisma schema (`server/prisma/schema.prisma`) targets Postgres —
+`DATABASE_URL` can point at a local instance for development or a free
+hosted database (Neon, Supabase, ...) for a zero-cost deployment; see
+`docs/DEPLOYMENT.md`. Every hot path already queries through indexed
+foreign keys (`propertyId`, `status`, `priority`, `auditRunId`, etc. are
+all indexed in the schema), which is what the "10,000+ properties" target
+in §18 leans on.
+
+"Enum-like" columns (roles, statuses, priorities, listing sources) are
+plain `String` rather than native Prisma `enum`s, with the allowed values
+documented in a schema comment and enforced by `zod` validation at the API
+boundary. This is a holdover from the project's original SQLite target
+(SQLite has no native enum type) that was kept even after moving to
+Postgres, since it means the exact same schema/migrations/app code work
+against either provider unchanged — promote a column to a real `enum`
+block if you want the database itself to reject invalid values.
 
 One correctness note worth calling out: because `priority` is a string, not
 a native enum, `ORDER BY priority DESC` at the database layer sorts

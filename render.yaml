@@ -1,0 +1,33 @@
+# Render Blueprint — one-click free deploy of PVIP as a single web service.
+#
+# What this does: builds the React app (web/), builds the API (server/),
+# and runs them as one Node process that serves both the UI and /api/* —
+# see docs/DEPLOYMENT.md#free-hosting-render--neon for the full walkthrough
+# (you still need to create a free Neon Postgres database yourself and
+# paste its connection string in as DATABASE_URL; Render can't provision
+# that part automatically).
+#
+# To use: on render.com, New + -> Blueprint -> connect this repo. Render
+# reads this file and creates the service below; you'll be prompted to
+# fill in DATABASE_URL (the one required value this file can't set for
+# you). JWT_SECRET is generated automatically.
+
+services:
+  - type: web
+    name: pvip
+    runtime: node
+    plan: free
+    buildCommand: >-
+      cd web && npm ci && npm run build &&
+      cd ../server && npm ci && npx prisma generate && npm run build
+    startCommand: cd server && npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 12h
+      - key: NODE_VERSION
+        value: 20.18.0
