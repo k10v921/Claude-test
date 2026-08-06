@@ -1,5 +1,6 @@
 import { prisma } from "../../db";
 import { getRuleDefinition } from "../rules/ruleService";
+import { notifyRoleOnCriticalAction } from "../notifications/notificationService";
 
 /**
  * Converts the latest audit run's failing rule results into Actions
@@ -22,6 +23,13 @@ export async function runRecommendationEngine(
 
   let actionsCreated = 0;
   let actionsAutoResolved = 0;
+  let propertyName: string | null = null;
+  const getPropertyName = async () => {
+    if (propertyName === null) {
+      propertyName = (await prisma.property.findUniqueOrThrow({ where: { id: propertyId }, select: { name: true } })).name;
+    }
+    return propertyName;
+  };
 
   // Group by (ruleId, discriminator) since a rule can emit multiple findings
   // (e.g. one per listing source) in a single audit run.
@@ -57,6 +65,10 @@ export async function runRecommendationEngine(
           },
         });
         actionsCreated++;
+
+        if (action.priority === "CRITICAL") {
+          await notifyRoleOnCriticalAction(await getPropertyName(), action.title);
+        }
       } else if (existing.status === "CLOSED") {
         await prisma.action.update({
           where: { id: existing.id },
@@ -76,6 +88,10 @@ export async function runRecommendationEngine(
             note: `Reopened: rule ${result.ruleId} failed again in audit run ${auditRunId}.`,
           },
         });
+
+        if (existing.priority === "CRITICAL") {
+          await notifyRoleOnCriticalAction(await getPropertyName(), existing.title);
+        }
       }
       // If an Action already exists and is OPEN/NEEDS_REVIEW, it is left untouched —
       // it is already being tracked; no duplicate is created.

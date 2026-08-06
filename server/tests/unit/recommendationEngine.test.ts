@@ -14,6 +14,7 @@ async function makeAuditRun(propertyId: string) {
 }
 
 beforeEach(async () => {
+  await prisma.notification.deleteMany();
   await prisma.actionHistory.deleteMany();
   await prisma.actionComment.deleteMany();
   await prisma.action.deleteMany();
@@ -102,5 +103,32 @@ describe("recommendation engine deduplication", () => {
     });
     const result = await runRecommendationEngine(run.id, property.id);
     expect(result.actionsCreated).toBe(2);
+  });
+
+  it("notifies property managers when a CRITICAL action is created", async () => {
+    const property = await makeProperty();
+    const run = await makeAuditRun(property.id);
+    // GOOGLE_VISIBILITY is seeded as CRITICAL priority.
+    await prisma.ruleResult.create({
+      data: { auditRunId: run.id, ruleId: "GOOGLE_VISIBILITY", passed: false, discriminator: "", details: "no presence" },
+    });
+    await runRecommendationEngine(run.id, property.id);
+
+    const notifications = await prisma.notification.findMany({ where: { role: "PROPERTY_MANAGER" } });
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0].body).toContain("CRITICAL");
+    expect(notifications[0].title).toContain(property.name);
+  });
+
+  it("does not notify for non-CRITICAL actions", async () => {
+    const property = await makeProperty();
+    const run = await makeAuditRun(property.id);
+    await prisma.ruleResult.create({
+      data: { auditRunId: run.id, ruleId: "MISSING_CTA", passed: false, discriminator: "ZILLOW", details: "" },
+    });
+    await runRecommendationEngine(run.id, property.id);
+
+    const notifications = await prisma.notification.findMany();
+    expect(notifications).toHaveLength(0);
   });
 });

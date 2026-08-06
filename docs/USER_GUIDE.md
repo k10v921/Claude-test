@@ -5,6 +5,11 @@
 Go to the web app and sign in with your email and password. If you don't
 have an account, an Administrator can create one from **Admin → Users**.
 
+The 🔔 bell in the top bar shows your notifications — most importantly, an
+automatic alert to every Property Manager whenever a **Critical**-priority
+issue is created or recurs on a property. Click a notification to mark it
+read; it stays in the list either way, so nothing gets lost.
+
 ## Executive Dashboard
 
 The landing page after login. Shows:
@@ -23,9 +28,16 @@ The landing page after login. Shows:
 
 ## Properties
 
-Search by name, address, or city; filter by city or vacancy status. Each
-row shows the property's current health score (a colored circle — green
-80+, yellow 60–79, red below 60). Click a property to open its dashboard.
+Search by name, address, or city; filter by city, neighborhood, owner,
+vacancy status, or health score range (PRD §15). Each row shows the
+property's current health score (a colored circle — green 80+, yellow
+60–79, red below 60). Click a property to open its dashboard.
+
+Administrators additionally see **Add Property**, **Edit**, and **Remove**
+controls here for managing the Property Repository directly, and a **Run
+Portfolio Audit** button that immediately audits every active property
+(the same operation a nightly scheduled job would run — see
+`docs/DEPLOYMENT.md`) and reports how many properties succeeded or failed.
 
 ## Property Dashboard
 
@@ -59,14 +71,24 @@ actually recurred. Note: if the underlying issue is still present, the
 an action doesn't stop it from being re-detected; fix the underlying
 listing/property data to make it stay closed.
 
+Click any action's title to open its detail page: the full description,
+lifecycle controls, an **assignment** dropdown (any active user), a
+**comment thread**, and the complete **history** timeline (created,
+assigned, commented, status changes, reopens) in one place — this is the
+per-action view of PRD §12's history requirement.
+
 ## Reports
 
-Download CSV or Excel exports of open actions, closed actions, and audit
-history, plus a PDF executive summary — for offline analysis or leadership
-review, per §16 of the PRD.
+Download CSV or Excel exports of open actions, closed actions, audit
+history, category-scoped Marketing/Visibility/Leasing reports, and a PDF
+executive summary — for offline analysis or leadership review, per §16 of
+the PRD. The category reports are one row per property: that property's
+score in the category plus every open issue currently flagged in it.
 
 ## Admin (Administrator role only)
 
+- **Properties** (on the main Properties page) — add, edit, or remove
+  properties from the active portfolio, and trigger a portfolio-wide audit.
 - **Rules** — enable or disable individual audit rules. A disabled rule is
   skipped on every future audit and has no further effect on health scores
   until re-enabled; it does **not** retroactively close existing actions

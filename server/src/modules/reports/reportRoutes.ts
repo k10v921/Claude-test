@@ -3,8 +3,10 @@ import { requireAuth } from "../../middleware/auth";
 import {
   buildExecutiveSummaryPDF,
   getAuditHistoryReport,
+  getCategoryReport,
   getClosedActionsReport,
   getOpenActionsReport,
+  ReportCategory,
   toCSV,
   toExcelXml,
 } from "./reportingService";
@@ -91,6 +93,21 @@ reportRouter.get("/property/:propertyId", async (req, res) => {
   res.setHeader("Content-Disposition", `attachment; filename=property-${property.id}.csv`);
   res.send(toCSV(rows));
 });
+
+const CATEGORY_REPORTS: { path: string; category: ReportCategory; filename: string }[] = [
+  { path: "/marketing", category: "Marketing", filename: "marketing-report.csv" },
+  { path: "/visibility", category: "Visibility", filename: "visibility-report.csv" },
+  { path: "/leasing", category: "Leasing", filename: "leasing-report.csv" },
+];
+
+for (const { path, category, filename } of CATEGORY_REPORTS) {
+  reportRouter.get(path, async (_req, res) => {
+    const rows = await getCategoryReport(category);
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
+    res.send(toCSV(rows));
+  });
+}
 
 reportRouter.get("/executive-summary.pdf", async (_req, res) => {
   const pdf = await buildExecutiveSummaryPDF();

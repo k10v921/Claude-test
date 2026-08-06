@@ -91,7 +91,9 @@ export function Actions() {
             {!loading &&
               actions.map((a) => (
                 <tr key={a.id}>
-                  <td>{a.title}</td>
+                  <td>
+                    <Link to={`/actions/${a.id}`}>{a.title}</Link>
+                  </td>
                   <td>
                     {a.property && <Link to={`/properties/${a.propertyId}`}>{a.property.name}</Link>}
                   </td>

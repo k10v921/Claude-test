@@ -109,3 +109,52 @@ export async function getAuditHistoryReport(propertyId?: string) {
     take: 200,
   });
 }
+
+const CATEGORY_SCORE_FIELD = {
+  Visibility: "visibilityScore",
+  Marketing: "marketingScore",
+  Leasing: "leasingScore",
+} as const;
+
+export type ReportCategory = keyof typeof CATEGORY_SCORE_FIELD;
+
+/**
+ * A category-scoped rollup (PRD §16 — Marketing Report, Visibility Report,
+ * Leasing Report): for every active property, its latest score in that
+ * category plus every open/needs-review issue the audit engine has
+ * currently flagged in that category. One row per property, not per
+ * action, since these reports are meant to answer "how is each property
+ * doing on X" rather than duplicate the open-actions export.
+ */
+export async function getCategoryReport(category: ReportCategory) {
+  const properties = await prisma.property.findMany({
+    where: { active: true },
+    orderBy: { name: "asc" },
+  });
+
+  const scoreField = CATEGORY_SCORE_FIELD[category];
+
+  return Promise.all(
+    properties.map(async (property) => {
+      const [snapshot, openIssues] = await Promise.all([
+        prisma.healthScoreSnapshot.findFirst({
+          where: { propertyId: property.id },
+          orderBy: { createdAt: "desc" },
+        }),
+        prisma.action.findMany({
+          where: { propertyId: property.id, category, status: { not: "CLOSED" } },
+        }),
+      ]);
+      const sortedIssues = sortByPriorityThenCreatedAtDesc(openIssues);
+
+      return {
+        property: property.name,
+        address: property.address,
+        city: property.city,
+        categoryScore: snapshot ? snapshot[scoreField] : null,
+        openIssueCount: sortedIssues.length,
+        openIssues: sortedIssues.map((a) => a.title).join("; "),
+      };
+    })
+  );
+}

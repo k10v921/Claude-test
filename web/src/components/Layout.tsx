@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { NotificationBell } from "./NotificationBell";
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -41,6 +42,7 @@ export function Layout() {
         <div className="topbar">
           <div />
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <NotificationBell />
             <span className="who">
               {user?.name} <span className={`badge ${user?.role}`}>{user?.role.replace("_", " ")}</span>
             </span>

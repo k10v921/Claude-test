@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { api } from "../api/client";
 import { HealthPill } from "../components/HealthPill";
 
@@ -110,7 +110,9 @@ export function PropertyDetail() {
           <tbody>
             {currentIssues.map((i) => (
               <tr key={i.id}>
-                <td>{i.title}</td>
+                <td>
+                  <Link to={`/actions/${i.id}`}>{i.title}</Link>
+                </td>
                 <td>{i.category}</td>
                 <td>
                   <span className={`badge ${i.priority}`}>{i.priority}</span>

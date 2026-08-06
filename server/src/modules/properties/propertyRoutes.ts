@@ -23,17 +23,22 @@ const createPropertySchema = z.object({
   externalId: z.string().optional(),
 });
 
-// Search & filter: GET /properties?search=&city=&state=&status=&vacancy=&minHealth=&maxHealth=
+// Search & filter (PRD §15 — City, Neighborhood, Property Type, Status,
+// Health Score, Vacancy, Owner):
+// GET /properties?search=&city=&state=&neighborhood=&vacancy=&propertyType=&owner=&minHealth=&maxHealth=
 propertyRouter.get("/", async (req, res) => {
-  const { search, city, state, vacancy, propertyType } = req.query as Record<string, string | undefined>;
+  const { search, city, state, neighborhood, vacancy, propertyType, owner, minHealth, maxHealth } =
+    req.query as Record<string, string | undefined>;
 
   const properties = await prisma.property.findMany({
     where: {
       active: true,
       ...(city ? { city: { contains: city } } : {}),
       ...(state ? { state: { contains: state } } : {}),
+      ...(neighborhood ? { neighborhood: { contains: neighborhood } } : {}),
       ...(vacancy ? { vacancyStatus: vacancy as any } : {}),
       ...(propertyType ? { propertyType: { contains: propertyType } } : {}),
+      ...(owner ? { ownerName: { contains: owner } } : {}),
       ...(search
         ? {
             OR: [
@@ -47,7 +52,7 @@ propertyRouter.get("/", async (req, res) => {
     orderBy: { name: "asc" },
   });
 
-  const withHealth = await Promise.all(
+  let withHealth = await Promise.all(
     properties.map(async (p) => {
       const snap = await prisma.healthScoreSnapshot.findFirst({
         where: { propertyId: p.id },
@@ -56,6 +61,17 @@ propertyRouter.get("/", async (req, res) => {
       return { ...p, healthScore: snap?.overallScore ?? null };
     })
   );
+
+  // Health score is a computed rollup, not a stored column, so its range
+  // filter is applied in application code after the snapshot lookup above.
+  const min = minHealth !== undefined ? Number(minHealth) : undefined;
+  const max = maxHealth !== undefined ? Number(maxHealth) : undefined;
+  if (min !== undefined && !Number.isNaN(min)) {
+    withHealth = withHealth.filter((p) => p.healthScore !== null && p.healthScore >= min);
+  }
+  if (max !== undefined && !Number.isNaN(max)) {
+    withHealth = withHealth.filter((p) => p.healthScore !== null && p.healthScore <= max);
+  }
 
   res.json(withHealth);
 });

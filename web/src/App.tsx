@@ -6,6 +6,7 @@ import { ExecutiveDashboard } from "./pages/ExecutiveDashboard";
 import { Properties } from "./pages/Properties";
 import { PropertyDetail } from "./pages/PropertyDetail";
 import { Actions } from "./pages/Actions";
+import { ActionDetail } from "./pages/ActionDetail";
 import { Reports } from "./pages/Reports";
 import { AdminRules } from "./pages/Admin/Rules";
 import { AdminUsers } from "./pages/Admin/Users";
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/properties" element={<Properties />} />
         <Route path="/properties/:id" element={<PropertyDetail />} />
         <Route path="/actions" element={<Actions />} />
+        <Route path="/actions/:id" element={<ActionDetail />} />
         <Route path="/reports" element={<Reports />} />
         <Route
           path="/admin/rules"

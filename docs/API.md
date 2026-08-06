@@ -22,7 +22,7 @@ the failure (`401` unauthenticated, `403` wrong role, `404` not found,
 
 | Method | Path | Access | Description |
 |---|---|---|---|
-| GET | `/properties` | any | List/search/filter. Query: `search`, `city`, `state`, `vacancy`, `propertyType`. Includes each property's latest `healthScore`. |
+| GET | `/properties` | any | List/search/filter. Query: `search`, `city`, `state`, `neighborhood`, `vacancy`, `propertyType`, `owner`, `minHealth`, `maxHealth`. Includes each property's latest `healthScore`. |
 | GET | `/properties/:id` | any | Single property record |
 | POST | `/properties` | Administrator | Create a property |
 | PUT | `/properties/:id` | Administrator | Update a property |
@@ -68,6 +68,9 @@ differs from the audit engine's *automatic* reopen/auto-close behavior.
 | GET | `/reports/property/:propertyId` | any | CSV of that property's actions |
 | GET | `/reports/executive-summary.pdf` | any | PDF portfolio summary |
 | GET | `/reports/executive-summary.json` | any | Same data as the executive dashboard, as JSON |
+| GET | `/reports/marketing` | any | CSV. Marketing Report (PRD §16): per-property Marketing health score + open Marketing-category issues |
+| GET | `/reports/visibility` | any | CSV. Visibility Report: per-property Visibility health score + open Visibility-category issues |
+| GET | `/reports/leasing` | any | CSV. Leasing Report: per-property Leasing health score + open Leasing-category issues |
 
 ## Admin — Rules
 
@@ -84,9 +87,20 @@ differs from the audit engine's *automatic* reopen/auto-close behavior.
 | POST | `/admin/users` | Administrator | `{ name, email, password, role }` |
 | PATCH | `/admin/users/:id` | Administrator | `{ name?, role?, active? }` |
 
+## Users (assignment lookup)
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/users` | any | Lightweight `{ id, name, role }` list of active users, for action-assignment dropdowns. Distinct from `/admin/users`, which exposes email/creation-date and is restricted to Administrators for account management. |
+
 ## Notifications
 
 | Method | Path | Access | Description |
 |---|---|---|---|
 | GET | `/notifications` | any | Notifications addressed to the current user or their role |
 | POST | `/notifications/:id/read` | any | Mark a notification read |
+
+The audit pipeline automatically notifies the `PROPERTY_MANAGER` role
+whenever a **CRITICAL**-priority action is created or reopened
+(`notifyRoleOnCriticalAction` in `recommendationEngine.ts`) — this is the
+"send notifications" automation from PRD §17.

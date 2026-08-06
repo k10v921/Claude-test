@@ -1,12 +1,15 @@
 import { getToken } from "../api/client";
 
 const REPORTS = [
-  { label: "Open Actions (CSV)", path: "/api/reports/open-actions?format=csv" },
-  { label: "Open Actions (Excel)", path: "/api/reports/open-actions?format=excel" },
-  { label: "Closed Actions (CSV)", path: "/api/reports/closed-actions?format=csv" },
-  { label: "Closed Actions (Excel)", path: "/api/reports/closed-actions?format=excel" },
-  { label: "Audit History (CSV)", path: "/api/reports/audit-history" },
-  { label: "Executive Summary (PDF)", path: "/api/reports/executive-summary.pdf" },
+  { label: "Open Actions (CSV)", path: "/api/reports/open-actions?format=csv", filename: "open-actions.csv" },
+  { label: "Open Actions (Excel)", path: "/api/reports/open-actions?format=excel", filename: "open-actions.xls" },
+  { label: "Closed Actions (CSV)", path: "/api/reports/closed-actions?format=csv", filename: "closed-actions.csv" },
+  { label: "Closed Actions (Excel)", path: "/api/reports/closed-actions?format=excel", filename: "closed-actions.xls" },
+  { label: "Audit History (CSV)", path: "/api/reports/audit-history", filename: "audit-history.csv" },
+  { label: "Marketing Report (CSV)", path: "/api/reports/marketing", filename: "marketing-report.csv" },
+  { label: "Visibility Report (CSV)", path: "/api/reports/visibility", filename: "visibility-report.csv" },
+  { label: "Leasing Report (CSV)", path: "/api/reports/leasing", filename: "leasing-report.csv" },
+  { label: "Executive Summary (PDF)", path: "/api/reports/executive-summary.pdf", filename: "executive-summary.pdf" },
 ];
 
 async function download(path: string, filename: string) {
@@ -34,7 +37,7 @@ export function Reports() {
               <tr key={r.path}>
                 <td>{r.label}</td>
                 <td style={{ textAlign: "right" }}>
-                  <button className="btn" onClick={() => download(r.path, r.label)}>
+                  <button className="btn" onClick={() => download(r.path, r.filename)}>
                     Download
                   </button>
                 </td>

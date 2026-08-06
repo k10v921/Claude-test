@@ -9,6 +9,7 @@ import { dashboardRouter } from "./modules/dashboards/dashboardRoutes";
 import { reportRouter } from "./modules/reports/reportRoutes";
 import { ruleRouter } from "./modules/rules/ruleRoutes";
 import { userRouter } from "./modules/users/userRoutes";
+import { assignableUsersRouter } from "./modules/users/assignableUsersRoutes";
 import { notificationRouter } from "./modules/notifications/notificationRoutes";
 import { errorHandler } from "./middleware/errorHandler";
 
@@ -28,6 +29,7 @@ export function createApp() {
   app.use("/api/reports", reportRouter);
   app.use("/api/admin/rules", ruleRouter);
   app.use("/api/admin/users", userRouter);
+  app.use("/api/users", assignableUsersRouter);
   app.use("/api/notifications", notificationRouter);
 
   app.use(errorHandler);

@@ -152,7 +152,20 @@ recommendations, audit runs, and the action timeline in one call, matching
 `reportingService.ts` exports CSV (via `json2csv`), a genuine Excel file
 (hand-written SpreadsheetML XML — no extra dependency required to produce a
 native `.xls` Excel can open), and PDF (via `pdfkit`) for the report types
-in §16.
+in §16, including the category-scoped Marketing/Visibility/Leasing reports
+(`getCategoryReport`) — one row per property with its current score in that
+category and every open issue flagged against it.
+
+## Notification engine
+
+`notificationService.ts` is an in-app notification log (`Notification`
+table), addressable to a specific user or broadcast to a role. It's wired
+into the pipeline at exactly one point today: `recommendationEngine.ts`
+calls `notifyRoleOnCriticalAction` whenever it creates or reopens a
+CRITICAL-priority Action, broadcasting to every `PROPERTY_MANAGER` — the
+"send notifications" automation from PRD §17. This is the extension point
+for outbound channels: hook an email/SMS/Slack delivery worker onto
+`notify()` in production without touching the recommendation engine.
 
 ## Integration adapters
 

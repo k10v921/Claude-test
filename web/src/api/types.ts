@@ -9,8 +9,10 @@ export interface Property {
   propertyType: string;
   units: number;
   vacancyStatus: string;
+  ownerName?: string | null;
   phone?: string | null;
   website?: string | null;
+  externalId?: string | null;
   healthScore?: number | null;
 }
 
@@ -44,6 +46,34 @@ export interface ActionItem {
   reopenCount: number;
 }
 
+export interface ActionComment {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: { id: string; name: string };
+}
+
+export interface ActionHistoryEntry {
+  id: string;
+  eventType: string;
+  fromValue?: string | null;
+  toValue?: string | null;
+  note?: string | null;
+  createdAt: string;
+  actedBy?: { id: string; name: string } | null;
+}
+
+export interface ActionDetail extends ActionItem {
+  comments: ActionComment[];
+  history: ActionHistoryEntry[];
+}
+
+export interface AssignableUser {
+  id: string;
+  name: string;
+  role: string;
+}
+
 export interface ExecutiveDashboard {
   portfolioHealth: number | null;
   propertyCount: number;
@@ -65,4 +95,12 @@ export interface AppUser {
   email: string;
   role: string;
   active: boolean;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
 }
